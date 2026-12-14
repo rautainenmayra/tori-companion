@@ -838,6 +838,80 @@ saveBlob(new Blob(
 msg("Tuotetietojen varmuuskopio valmis. Kuvat säilyvät Drivessa.");
 };
 
+// Tori Companion 1.2 - linkkipohjainen tuotetuonti
+
+let pendingImport = null;
+
+function readImportLink() {
+  const hash = location.hash.slice(1);
+  const params = new URLSearchParams(hash);
+  const raw = params.get("import");
+
+  if (!raw) return;
+
+  try {
+    if (raw.length > 200000) {
+      throw new Error("Tuontiaineisto on liian suuri.");
+    }
+
+    const data = JSON.parse(raw);
+
+    if (!data || typeof data !== "object") {
+      throw new Error("Virheelliset tuotetiedot.");
+    }
+
+    pendingImport = data;
+
+    history.replaceState(
+      null,
+      "",
+      location.pathname + location.search
+    );
+
+    showPendingImport();
+
+  } catch (e) {
+    pendingImport = null;
+    msg("Tuontilinkin virhe: " + e.message);
+  }
+}
+
+function showPendingImport() {
+  if (!pendingImport || !user) return;
+
+  if ($("app").hidden) return;
+
+  $("importText").value =
+    JSON.stringify(pendingImport, null, 2);
+
+  if (!$("importDialog").open) {
+    $("importDialog").showModal();
+  }
+
+  pendingImport = null;
+
+  msg("Tuotetiedot vastaanotettu. Hyväksy tuonti.");
+}
+
+window.addEventListener("hashchange", readImportLink);
+
+onAuthStateChanged(auth, u => {
+  if (u) {
+    setTimeout(showPendingImport, 500);
+  }
+});
+
+readImportLink();
+
+const versionLabel = document.querySelector("header small");
+
+if (versionLabel) {
+  versionLabel.textContent =
+    "Henkilökohtainen myyntiavustaja · v1.2";
+}
+
+document.title = "Tori Companion 1.2";
+
 </script>
 </body>
 </html>
