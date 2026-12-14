@@ -278,7 +278,7 @@ let items=[],unsub=null,current=null,existing=[];
 let original={},busy=false,objectUrls=[];
 let viewerUrl=null;
 
-const scope="https://www.googleapis.com/auth/drive.file";
+const scope="https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.readonly";
 const msg=t=>$("msg").textContent=t;
 const err=e=>{console.error(e);msg("Virhe: "+(e.message||e))};
 const run=f=>async()=>{try{await f()}catch(e){err(e)}};
