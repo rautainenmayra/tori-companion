@@ -912,6 +912,41 @@ if (versionLabel) {
 
 document.title = "Tori Companion 1.2";
 
+// Tori Companion 1.3 - Drive-yhteensopivuustesti
+
+const testDriveButton = btn(
+  "Testaa ChatGPT-kuvansiirto",
+  async () => {
+    if (!valid()) {
+      throw new Error("Yhdistä ensin Drive.");
+    }
+
+    const fileId = "14e35icum2oSAoCcx86v9MMeZe32NnTtg";
+
+    const response = await drive(
+      "files/" + fileId + "?fields=id,name,mimeType,size"
+    );
+
+    const file = await response.json();
+
+    const image = await photoBlob(file);
+
+    if (viewerUrl) {
+      URL.revokeObjectURL(viewerUrl);
+    }
+
+    viewerUrl = URL.createObjectURL(image);
+
+    $("viewerImage").src = viewerUrl;
+    $("viewerName").textContent = file.name;
+    $("viewer").showModal();
+
+    msg("ChatGPT-kuvansiirron testi onnistui.");
+  }
+);
+
+$("connect").parentElement.append(testDriveButton);
+
 </script>
 </body>
 </html>
