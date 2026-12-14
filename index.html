@@ -947,6 +947,602 @@ const testDriveButton = btn(
 
 $("connect").parentElement.append(testDriveButton);
 
+// ============================================
+// TORI COMPANION v1.3
+// Dark Mode & Automatic Photo Import
+// ============================================
+
+document.title = "Tori Companion 1.3";
+
+document.querySelector("header small").textContent =
+"Henkilökohtainen myyntiavustaja · v1.3";
+
+// DARK MODE
+
+const darkStyle = document.createElement("style");
+
+darkStyle.textContent = `
+:root {
+  color-scheme: dark;
+  --bg: #101418;
+  --text: #e5e7eb;
+  --border: #303a44;
+  --accent: #4ade80;
+}
+
+body {
+  background: #101418;
+  color: #e5e7eb;
+}
+
+header {
+  background: #151c24;
+  border-bottom: 1px solid #303a44;
+}
+
+section, article {
+  background: #1c232b;
+  border-color: #303a44;
+}
+
+input, select, textarea {
+  background: #111820;
+  color: #e5e7eb;
+  border-color: #414c58;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #84909e;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid #4ade80;
+  outline-offset: 1px;
+}
+
+button, .btn {
+  background: #254c43;
+  color: #a7f3c4;
+}
+
+button:hover, .btn:hover {
+  filter: brightness(1.18);
+}
+
+button.secondary {
+  background: #303a44;
+  color: #e5e7eb;
+}
+
+button.danger {
+  background: #44252b;
+  color: #fca5a5;
+}
+
+.muted {
+  color: #9ca3af;
+}
+
+.price, .green {
+  color: #4ade80;
+}
+
+.badge {
+  background: #303a44;
+  color: #d1d5db;
+}
+
+.Myynnissä {
+  background: #204534;
+  color: #86efac;
+}
+
+.Myyty {
+  background: #253956;
+  color: #93c5fd;
+}
+
+.Varattu {
+  background: #473b22;
+  color: #fcd34d;
+}
+
+dialog {
+  background: #1c232b;
+  color: #e5e7eb;
+  border: 1px solid #414c58;
+}
+
+dialog::backdrop {
+  background: #000c;
+}
+
+.photo {
+  background: #111820;
+}
+
+#viewer {
+  background: #101418;
+}
+
+summary {
+  color: #b7c8d8;
+}
+
+a {
+  color: #93c5fd;
+}
+
+.dot {
+  background: #64748b;
+}
+
+.dot.on {
+  background: #4ade80;
+}
+
+.stat {
+  color: #e5e7eb;
+}
+
+.stat.green {
+  color: #4ade80;
+}
+
+#msg {
+  color: #a7b6c6;
+}
+`;
+
+document.head.appendChild(darkStyle);
+
+// REMOVE OLD TEST BUTTON
+
+if (typeof testDriveButton !== "undefined") {
+  testDriveButton.remove();
+}
+
+// IMPROVED IMPORT DIALOG
+
+const importInfo =
+$("importDialog").querySelector("p");
+
+if (importInfo) {
+  importInfo.textContent =
+    "Tuo tuotetiedot ja Drive-kuvat. " +
+    "Samalla tunnisteella olemassa olevat tuotteet " +
+    "voidaan päivittää. Nykyiset kuvat säilyvät.";
+}
+
+$("import").textContent =
+  "Tuo ChatGPT-tiedot ja kuvat";
+
+// VALIDATE DRIVE IMAGE REFERENCES
+
+function normalizePhoto13(p) {
+  if (!p || typeof p !== "object") {
+    throw new Error("Virheellinen kuvaviittaus.");
+  }
+
+  const id = String(p.id || "").trim();
+
+  if (!/^[a-zA-Z0-9_-]{10,200}$/.test(id)) {
+    throw new Error("Virheellinen Drive-tunniste.");
+  }
+
+  const name = String(
+    p.name || "Tuotekuva.jpg"
+  ).slice(0, 250);
+
+  const mimeType = String(
+    p.mimeType || "image/jpeg"
+  );
+
+  if (!mimeType.startsWith("image/")) {
+    throw new Error("Tiedosto ei ole kuva.");
+  }
+
+  return { id, name, mimeType };
+}
+
+// MERGE PHOTOS WITHOUT DUPLICATES
+
+function mergePhotos13(oldPhotos, newPhotos) {
+  const result = new Map();
+
+  for (const p of oldPhotos || []) {
+    if (p && p.id) {
+      result.set(p.id, p);
+    }
+  }
+
+  for (const p of newPhotos || []) {
+    const normalized = normalizePhoto13(p);
+
+    result.set(normalized.id, normalized);
+  }
+
+  return [...result.values()];
+}
+
+// VERIFY NEW DRIVE IMAGES
+
+async function verifyPhoto13(photo) {
+  const p = normalizePhoto13(photo);
+
+  const response = await drive(
+    "files/" + encodeURIComponent(p.id) +
+    "?fields=id,name,mimeType,trashed"
+  );
+
+  const file = await response.json();
+
+  if (file.trashed) {
+    throw new Error("Kuva on roskakorissa.");
+  }
+
+  if (!file.mimeType?.startsWith("image/")) {
+    throw new Error("Drive-tiedosto ei ole kuva.");
+  }
+
+  return {
+    id: file.id,
+    name: file.name,
+    mimeType: file.mimeType
+  };
+}
+
+// NEW AUTOMATIC IMPORT
+
+let importing13 = false;
+
+$("importSave").onclick = async () => {
+  if (importing13) return;
+
+  importing13 = true;
+  $("importSave").disabled = true;
+
+  try {
+    if (!user) {
+      throw new Error("Kirjaudu ensin Googlella.");
+    }
+
+    const raw = $("importText").value.trim();
+
+    if (!raw) return;
+
+    const parsed = JSON.parse(raw);
+
+    const list = Array.isArray(parsed)
+      ? parsed
+      : Array.isArray(parsed.items)
+        ? parsed.items
+        : [parsed];
+
+    if (!list.length || list.length > 100) {
+      throw new Error(
+        "Tuo 1–100 tuotetta kerrallaan."
+      );
+    }
+
+    const prepared = [];
+
+    for (const x of list) {
+      if (!x || typeof x !== "object") {
+        throw new Error("Virheellinen tuotetietue.");
+      }
+
+      const id = String(
+        x.id || crypto.randomUUID()
+      );
+
+      if (
+        !id ||
+        id.includes("/") ||
+        id.length > 200 ||
+        id === "." ||
+        id === ".."
+      ) {
+        throw new Error("Virheellinen tuotetunniste.");
+      }
+
+      const snapshot = await getDoc(ref(id));
+      const exists = snapshot.exists();
+
+      const previous = exists
+        ? snapshot.data()
+        : {};
+
+      const data = {};
+
+      for (const k of fields) {
+        if (x[k] === undefined || x[k] === null) {
+          continue;
+        }
+
+        if (numeric.includes(k)) {
+          const n = Number(x[k]);
+
+          if (!Number.isFinite(n) || n < 0) {
+            throw new Error(
+              "Virheellinen hinta: " + k
+            );
+          }
+
+          data[k] = n;
+
+        } else {
+          if (typeof x[k] !== "string") {
+            throw new Error(
+              "Virheellinen tekstikenttä: " + k
+            );
+          }
+
+          data[k] = x[k];
+        }
+      }
+
+      const title = data.title || previous.title;
+
+      if (!title || !title.trim()) {
+        throw new Error("Tuotteelta puuttuu nimi.");
+      }
+
+      if (
+        data.status &&
+        ![
+          "Valmistelussa",
+          "Myynnissä",
+          "Varattu",
+          "Myyty"
+        ].includes(data.status)
+      ) {
+        throw new Error("Virheellinen myyntitila.");
+      }
+
+      if (!exists) {
+        data.status =
+          data.status || "Valmistelussa";
+
+        data.confidence =
+          data.confidence || "Arvioimatta";
+
+        data.createdAt = Date.now();
+
+        data.productNumber =
+          id.slice(0, 8).toUpperCase();
+      }
+
+      if (
+        x.photos !== undefined &&
+        !Array.isArray(x.photos)
+      ) {
+        throw new Error("Virheellinen kuvalista.");
+      }
+
+      const incomingPhotos = x.photos || [];
+      const verifiedPhotos = [];
+
+      if (incomingPhotos.length > 50) {
+        throw new Error("Liian monta kuvaa.");
+      }
+
+      if (incomingPhotos.length) {
+        if (!valid()) {
+          throw new Error(
+            "Yhdistä Drive ennen kuvien tuontia. " +
+            "Tuotetiedot säilyvät tuonti-ikkunassa."
+          );
+        }
+
+        for (const p of incomingPhotos) {
+          verifiedPhotos.push(
+            await verifyPhoto13(p)
+          );
+        }
+      }
+
+      data.photos = mergePhotos13(
+        previous.photos || [],
+        verifiedPhotos
+      );
+
+      if (
+        x.primaryPhotoId &&
+        data.photos.some(
+          p => p.id === x.primaryPhotoId
+        )
+      ) {
+        data.photos.sort((a, b) =>
+          Number(b.id === x.primaryPhotoId) -
+          Number(a.id === x.primaryPhotoId)
+        );
+      }
+
+      data.updatedAt = Date.now();
+
+      if (
+        typeof x.driveFolderId === "string" &&
+        /^[a-zA-Z0-9_-]{10,200}$/.test(
+          x.driveFolderId
+        )
+      ) {
+        data.driveFolderId = x.driveFolderId;
+      }
+
+      prepared.push({
+        id,
+        exists,
+        data
+      });
+    }
+
+    const updates = prepared.filter(
+      x => x.exists
+    ).length;
+
+    if (
+      updates &&
+      !confirm(
+        "Päivitetään " + updates +
+        " olemassa olevaa tuotetta. Jatketaanko?"
+      )
+    ) {
+      return;
+    }
+
+    let added = 0;
+    let updated = 0;
+
+    for (const x of prepared) {
+      await setDoc(
+        ref(x.id),
+        x.data,
+        { merge: true }
+      );
+
+      if (x.exists) updated++;
+      else added++;
+    }
+
+    $("importText").value = "";
+    $("importDialog").close();
+
+    msg(
+      "Tuonti onnistui. Lisätty " +
+      added + ", päivitetty " +
+      updated + " tuotetta."
+    );
+
+  } catch (e) {
+    err(e);
+    alert(e.message);
+
+  } finally {
+    importing13 = false;
+    $("importSave").disabled = false;
+  }
+};
+
+// SHOW DRIVE FOLDER FOR EACH PRODUCT
+
+const originalRender13 = render;
+
+render = function () {
+  originalRender13();
+
+  const cards =
+    $("items").querySelectorAll("article");
+
+  for (const card of cards) {
+    const label =
+      card.querySelector(".between .muted");
+
+    if (!label) continue;
+
+    const number =
+      label.textContent.replace(/^#/, "");
+
+    const item = items.find(
+      x => code(x) === number
+    );
+
+    if (!item) continue;
+
+    const row = card.lastElementChild;
+
+    if (item.driveFolderId && row) {
+      const link = el(
+        "a",
+        "Avaa kuvakansio",
+        "btn"
+      );
+
+      link.href =
+        "https://drive.google.com/drive/folders/" +
+        encodeURIComponent(item.driveFolderId);
+
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+
+      row.append(link);
+    }
+  }
+};
+
+$("search").oninput = render;
+$("filter").onchange = render;
+$("categoryFilter").onchange = render;
+$("sort").onchange = render;
+
+// DRIVE CONNECTION FROM IMPORT DIALOG
+
+const connectImport13 = btn(
+  "Yhdistä Drive",
+  async () => {
+    await authorize();
+
+    try {
+      const r = await drive(
+        "about?fields=user(emailAddress)"
+      );
+
+      const info = await r.json();
+
+      if (
+        info.user?.emailAddress?.toLowerCase() !==
+        user.email?.toLowerCase()
+      ) {
+        throw new Error(
+          "Valitse sama Google-tili."
+        );
+      }
+
+      if (folder) {
+        await drive(
+          "files/" +
+          encodeURIComponent(folder.id) +
+          "?fields=id,name"
+        );
+      }
+
+      showDrive();
+      render();
+
+      msg(
+        "Drive yhdistetty. " +
+        "Voit nyt hyväksyä kuvallisen tuonnin."
+      );
+
+      alert("Drive yhdistetty.");
+
+    } catch (e) {
+      token = null;
+      expiry = 0;
+      showDrive();
+      throw e;
+    }
+  }
+);
+
+$("importSave").parentElement.prepend(
+  connectImport13
+);
+
+// FINISH VERSION UPDATE
+
+if (user) {
+  render();
+}
+
+console.log(
+  "Tori Companion 1.3 ready"
+);
+
+  
 </script>
 </body>
 </html>
