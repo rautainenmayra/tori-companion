@@ -3,80 +3,135 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tori Companion</title>
+<title>Tori Companion 1.1</title>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="https://apis.google.com/js/api.js" async defer></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f1f4f5;color:#17252b;font:15px system-ui}
-header{background:#173b40;color:white;padding:22px}
-main{max-width:1250px;margin:auto;padding:16px}
-h1,h2,h3{margin:0 0 12px}
-section,article{background:white;border:1px solid #dce5e5;border-radius:12px;padding:16px;margin-bottom:14px}
-button,a.btn{border:0;border-radius:8px;background:#17665f;color:white;padding:11px 15px;font:inherit;cursor:pointer;text-decoration:none;display:inline-block}
+:root{--accent:#17665f;--bg:#edf2f2;--text:#193337;--border:#d6e0e0}
+body{margin:0;background:var(--bg);color:var(--text);font:14px system-ui}
+header{background:#15383d;color:white;padding:18px 24px}
+header h1{margin:0;font-size:25px}
+header small{opacity:.75}
+main{max-width:1450px;margin:auto;padding:16px}
+section,article{background:white;border:1px solid var(--border);border-radius:12px;padding:15px;margin-bottom:12px}
+h2,h3{margin:0 0 10px}
+h2{font-size:18px}
+h3{font-size:17px}
+button,.btn{border:0;border-radius:7px;background:var(--accent);color:white;padding:9px 13px;font:inherit;cursor:pointer;text-decoration:none;display:inline-block}
 button.secondary{background:#e5ecec;color:#173b40}
-button.danger{background:#a13b3b}
-button:disabled{opacity:.5}
-input,select,textarea{width:100%;padding:10px;border:1px solid #bac9cc;border-radius:7px;font:inherit;background:white}
-textarea{min-height:100px}
-label{display:block;font-weight:600;margin:10px 0}
+button.danger{background:#f9e5e5;color:#963838}
+button:disabled{opacity:.5;cursor:default}
+input,select,textarea{width:100%;padding:10px;border:1px solid #bdcccc;border-radius:7px;background:white;font:inherit}
+textarea{min-height:90px;resize:vertical}
+label{display:block;font-weight:600;margin:8px 0}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.muted{color:#607176;font-size:13px}
-.stat{font-size:26px;font-weight:700}
-.photo{width:150px;height:135px;object-fit:contain;background:#edf1f1;border-radius:6px}
-.photos{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
-.photos div{max-width:160px}
-.photos button{display:block;margin-top:5px}
-dialog{border:0;border-radius:12px;width:min(760px,95vw);max-height:90vh;overflow:auto}
-dialog::backdrop{background:#0007}
+.between{justify-content:space-between}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
+.muted{color:#697a7d;font-size:12px}
+.stat{font-size:24px;font-weight:750;margin-top:5px}
+.green{color:#16784e}
+.badge{display:inline-block;background:#e6eeee;border-radius:20px;padding:4px 9px;font-size:11px}
+.Myynnissä{background:#def2e7;color:#186542}
+.Myyty{background:#e1e9fa;color:#345a95}
+.Varattu{background:#fff0d4;color:#93630c}
+.price{font-size:25px;font-weight:750;color:var(--accent)}
+.photo{width:145px;height:135px;object-fit:contain;background:#edf1f1;border-radius:7px;cursor:zoom-in}
+.photos{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.photos div{max-width:150px}
+.photos button{font-size:11px;margin-top:4px;width:100%}
+dialog{border:0;border-radius:12px;width:min(760px,96vw);max-height:92vh;overflow:auto;padding:20px}
+dialog::backdrop{background:#0009}
+#viewer{width:min(1100px,96vw);background:#152526;color:white;text-align:center}
+#viewer img{max-width:100%;max-height:77vh;object-fit:contain}
 [hidden]{display:none!important}
 #msg{white-space:pre-wrap;overflow-wrap:anywhere}
+#items{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px}
+#items article{margin:0;min-width:0}
+#items p{overflow-wrap:anywhere}
+details{margin:10px 0}
+summary{cursor:pointer;font-weight:600}
+pre{white-space:pre-wrap;font:inherit;overflow-wrap:anywhere}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;background:#a0aaaa}
+.dot.on{background:#26a76d}
+@media(max-width:600px){
+main{padding:9px}
+section,article{padding:12px}
+header{padding:15px}
+.photo{width:100px;height:100px}
+.photos div{max-width:105px}
+.stat{font-size:20px}
+button,.btn{padding:10px}
+}
 </style>
 </head>
 <body>
+
 <header>
+<div class="row between">
+<div>
 <h1>Tori Companion</h1>
-Henkilökohtainen myyntiavustaja · v1.0
+<small>Henkilökohtainen myyntiavustaja · v1.1</small>
+</div>
+<a class="btn" href="https://www.tori.fi/" target="_blank" rel="noopener">Avaa Tori.fi ↗</a>
+</div>
 </header>
 
 <main>
+
 <section>
+<div class="row between">
 <div class="row">
 <button id="login">Kirjaudu Googlella</button>
 <button id="logout" class="secondary" hidden>Kirjaudu ulos</button>
-<span id="account"></span>
+<span id="account" class="muted"></span>
+</div>
+<span id="firebaseState" class="badge">Ei kirjautunut</span>
 </div>
 <p id="msg" role="status" class="muted">Yhdistetään...</p>
 </section>
 
 <div id="app" hidden>
+
 <section>
+<div class="row between">
+<div>
 <h2>Google Drive</h2>
 <div class="row">
-<button id="connect">Yhdistä Drive</button>
-<button id="pick" class="secondary">Valitse kansio</button>
-<button id="createFolder" class="secondary">Luo kuvakansio</button>
+<span id="driveDot" class="dot"></span>
+<span id="driveState">Ei yhdistetty</span>
 </div>
 <p id="folder" class="muted"></p>
+</div>
+<div class="row">
+<button id="connect">Yhdistä Drive</button>
+<button id="createFolder" class="secondary">Luo kuvakansio</button>
+</div>
+</div>
 </section>
 
 <section class="grid">
 <div>Tuotteita<div id="count" class="stat">0</div></div>
+<div>Myynnissä<div id="active" class="stat">0</div></div>
 <div>Hintapyynnöt<div id="total" class="stat">0 €</div></div>
-<div>Myyntitulot<div id="soldTotal" class="stat">0 €</div></div>
+<div>Myyty<div id="soldCount" class="stat">0</div></div>
+<div>Myyntitulot<div id="soldTotal" class="stat green">0 €</div></div>
+<div>Tunnettu myyntikate<div id="profit" class="stat">0 €</div></div>
 </section>
 
 <section>
 <div class="row">
 <button id="new">+ Lisää tuote</button>
-<button id="first" class="secondary">Lisää ensimmäinen LP</button>
-<button id="import" class="secondary">Tuo tuotetiedot</button>
+<button id="import" class="secondary">Tuo ChatGPT-tiedot</button>
 <button id="export" class="secondary">Varmuuskopio</button>
-<a class="btn" href="https://www.tori.fi/" target="_blank" rel="noopener">Avaa Tori.fi</a>
 </div>
+
 <div class="grid">
 <label>Haku<input id="search" placeholder="Hae tuotetta..."></label>
+
+<label>Tuoteryhmä
+<select id="categoryFilter"><option value="">Kaikki</option></select>
+</label>
+
 <label>Myyntitilanne
 <select id="filter">
 <option>Kaikki</option>
@@ -86,8 +141,19 @@ Henkilökohtainen myyntiavustaja · v1.0
 <option>Myyty</option>
 </select>
 </label>
+
+<label>Järjestä
+<select id="sort">
+<option value="new">Uusimmat ensin</option>
+<option value="name">Nimi A–Ö</option>
+<option value="high">Kalleimmat ensin</option>
+<option value="low">Halvimmat ensin</option>
+<option value="status">Myyntitilanne</option>
+</select>
+</label>
 </div>
 </section>
+
 <div id="items"></div>
 </div>
 </main>
@@ -95,31 +161,66 @@ Henkilökohtainen myyntiavustaja · v1.0
 <dialog id="editor">
 <form id="editForm">
 <h2>Tuotetiedot</h2>
+
 <label>Otsikko<input name="title" required></label>
+
 <div class="grid">
-<label>Kategoria<input name="category"></label>
+<label>Tuoteryhmä
+<input name="category" list="categories">
+<datalist id="categories">
+<option value="LP-levyt">
+<option value="CD-levyt">
+<option value="Antiikki">
+<option value="Vintage ja design">
+<option value="Taide">
+<option value="Keräilyesineet">
+<option value="Elektroniikka">
+<option value="Huonekalut">
+<option value="Soittimet">
+<option value="Työkalut">
+<option value="Pelit">
+<option value="Vaatteet">
+<option value="Muut">
+</datalist>
+</label>
+
 <label>Hintapyyntö (€)<input name="price" type="number" min="0" step="0.01"></label>
 <label>Nopea myynti (€)<input name="low" type="number" min="0" step="0.01"></label>
 <label>Arvion yläraja (€)<input name="high" type="number" min="0" step="0.01"></label>
 <label>Ostohinta (€)<input name="cost" type="number" min="0" step="0.01"></label>
 <label>Myyntihinta (€)<input name="sold" type="number" min="0" step="0.01"></label>
-<label>Tila
+
+<label>Myyntitilanne
 <select name="status">
 <option>Valmistelussa</option>
 <option>Myynnissä</option>
 <option>Varattu</option>
 <option>Myyty</option>
-</select></label>
+</select>
+</label>
+
+<label>Hinta-arvion luotettavuus
+<select name="confidence">
+<option>Arvioimatta</option>
+<option>Matala</option>
+<option>Kohtalainen</option>
+<option>Korkea</option>
+</select>
+</label>
 </div>
+
 <label>Kunto<textarea name="condition"></textarea></label>
 <label>Myynti-ilmoitus<textarea name="description"></textarea></label>
 <label>Hintavertailu ja lähteet<textarea name="sources"></textarea></label>
 <label>Muistiinpanot<textarea name="notes"></textarea></label>
 <label>Tori-ilmoituksen linkki<input name="url" type="url"></label>
+
 <label>Lisää alkuperäisiä kuvia
 <input name="photos" type="file" accept="image/*" multiple>
 </label>
+
 <div id="editPhotos" class="row"></div>
+
 <div class="row">
 <button type="submit">Tallenna</button>
 <button type="button" class="secondary" id="cancel">Peruuta</button>
@@ -127,7 +228,26 @@ Henkilökohtainen myyntiavustaja · v1.0
 </form>
 </dialog>
 
+<dialog id="importDialog">
+<h2>Tuo tuotetiedot ChatGPT:stä</h2>
+<p class="muted">Liitä saamasi JSON-teksti. Olemassa olevia tuotteita ei korvata.</p>
+<textarea id="importText" style="min-height:240px" placeholder="Liitä tuotetiedot tähän..."></textarea>
+<div class="row">
+<button id="importSave">Tuo tietokantaan</button>
+<button id="importCancel" class="secondary">Peruuta</button>
+</div>
+</dialog>
+
+<dialog id="viewer">
+<div class="row between">
+<span id="viewerName"></span>
+<button id="viewerClose">Sulje ×</button>
+</div>
+<img id="viewerImage" alt="Tuotekuva">
+</dialog>
+
 <script type="module">
+
 import {initializeApp}
 from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 
@@ -136,6 +256,8 @@ from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 
 import {getFirestore,collection,doc,setDoc,getDoc,onSnapshot,deleteDoc}
 from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+import JSZip from "https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm";
 
 const config={
 apiKey:"AIzaSyDsGBEpKZtlsFGvz7ve2uiHhMfJ9MfMemk",
@@ -153,20 +275,24 @@ const $=id=>document.getElementById(id);
 
 let user=null,token=null,expiry=0,folder=null;
 let items=[],unsub=null,current=null,existing=[];
-let busy=false,objectUrls=[];
+let original={},busy=false,objectUrls=[];
+let viewerUrl=null;
 
+const scope="https://www.googleapis.com/auth/drive.file";
 const msg=t=>$("msg").textContent=t;
 const err=e=>{console.error(e);msg("Virhe: "+(e.message||e))};
 const run=f=>async()=>{try{await f()}catch(e){err(e)}};
 const ref=id=>doc(db,"users",user.uid,"items",id);
 const settings=()=>doc(db,"users",user.uid,"settings","drive");
 const euro=n=>Number(n||0).toLocaleString("fi-FI",{style:"currency",currency:"EUR"});
+
 const el=(tag,text,cls)=>{
 let x=document.createElement(tag);
 if(text!=null)x.textContent=text;
 if(cls)x.className=cls;
 return x;
 };
+
 const btn=(text,fn,cls="secondary")=>{
 let b=el("button",text,cls);
 b.type="button";
@@ -174,46 +300,71 @@ b.onclick=run(fn);
 return b;
 };
 
+const code=x=>x.productNumber||x.id.slice(0,8).toUpperCase();
+
 $("login").onclick=run(()=>signInWithPopup(auth,new GoogleAuthProvider()));
 $("logout").onclick=run(()=>signOut(auth));
 
 onAuthStateChanged(auth,async u=>{
 if(unsub)unsub();
-user=u;token=null;folder=null;items=[];
+user=u;token=null;expiry=0;folder=null;items=[];
 $("app").hidden=!u;
 $("login").hidden=!!u;
 $("logout").hidden=!u;
 $("account").textContent=u?.email||"";
 $("items").replaceChildren();
-if(!u){msg("Kirjaudu sisään.");return}
+showDrive();
+
+if(!u){
+$("firebaseState").textContent="Ei kirjautunut";
+msg("Kirjaudu sisään.");
+return;
+}
+
 try{
 let s=await getDoc(settings());
+if(user?.uid!==u.uid)return;
 folder=s.data()?.folder||null;
-showFolder();
+showDrive();
+
 unsub=onSnapshot(collection(db,"users",u.uid,"items"),snap=>{
 items=snap.docs.map(d=>({...d.data(),id:d.id}));
+updateCategories();
 render();
+$("firebaseState").textContent="Pilvitietokanta yhdistetty";
 },err);
+
 msg("Firebase yhdistetty.");
 }catch(e){err(e)}
 });
 
-function showFolder(){
-$("folder").textContent=folder?"Valittu kansio: "+folder.name:"Kansiota ei ole vielä valittu.";
+function valid(){
+return !!token&&Date.now()<expiry;
 }
 
-function valid(){return token&&Date.now()<expiry}
+function showDrive(){
+$("driveDot").className=valid()?"dot on":"dot";
+$("driveState").textContent=valid()?"Yhdistetty":"Ei yhdistetty";
+$("connect").textContent=valid()?"Yhdistä uudelleen":"Yhdistä Drive";
+$("folder").textContent=folder?"Kuvakansio: "+folder.name:"Kansiota ei ole vielä luotu.";
+$("createFolder").hidden=!!folder;
+}
+
+setInterval(showDrive,3000);
 
 function authorize(){
 return new Promise((resolve,reject)=>{
 if(!window.google?.accounts?.oauth2)
 return reject(new Error("Google-palvelu ei ole vielä latautunut."));
+
 let c=google.accounts.oauth2.initTokenClient({
 client_id:clientId,
-scope:"https://www.googleapis.com/auth/drive.file",
+scope,
 login_hint:user.email,
 callback:r=>{
 if(r.error)return reject(new Error(r.error));
+if(!google.accounts.oauth2.hasGrantedAllScopes(r,scope))
+return reject(new Error("Drive-käyttöoikeutta ei myönnetty."));
 token=r.access_token;
 expiry=Date.now()+(Number(r.expires_in)-60)*1000;
 resolve();
@@ -226,28 +377,42 @@ c.requestAccessToken({prompt:""});
 
 async function drive(path,opt={}){
 if(!valid())throw new Error("Paina ensin Yhdistä Drive.");
+
 let r=await fetch("https://www.googleapis.com/drive/v3/"+path,{
 ...opt,headers:{...opt.headers,Authorization:"Bearer "+token}
 });
+
 if(!r.ok){
-if(r.status===401)token=null;
+if(r.status===401){token=null;showDrive()}
 throw new Error("Drive "+r.status+": "+(await r.text()).slice(0,250));
 }
 return r;
 }
 
-async function saveFolder(f){
-await setDoc(settings(),{folder:f});
-folder=f;showFolder();
+$("connect").onclick=run(async()=>{
+await authorize();
+
+try{
+const r=await drive("about?fields=user(emailAddress)");
+const info=await r.json();
+
+if(info.user?.emailAddress?.toLowerCase()!==user.email?.toLowerCase()){
+throw new Error("Valitse sama Google-tili kuin Firebase-kirjautumisessa.");
 }
 
-$("connect").onclick=run(async()=>{
-await authorize();msg("Drive yhdistetty.");render();
+if(folder)await drive("files/"+encodeURIComponent(folder.id)+"?fields=id,name");
+
+}catch(e){token=null;expiry=0;showDrive();throw e}
+
+showDrive();
+msg("Drive yhdistetty.");
+render();
 });
 
 $("createFolder").onclick=run(async()=>{
 if(!valid())throw new Error("Yhdistä ensin Drive.");
-if(folder&&!confirm("Luodaanko uusi kansio nykyisen tilalle?"))return;
+if(folder)return;
+
 let r=await drive("files?fields=id,name",{
 method:"POST",
 headers:{"Content-Type":"application/json"},
@@ -256,42 +421,26 @@ name:"Tori Companion",
 mimeType:"application/vnd.google-apps.folder"
 })
 });
-await saveFolder(await r.json());
-msg("Kansio luotu.");
-});
 
-$("pick").onclick=run(async()=>{
-if(!valid())throw new Error("Yhdistä ensin Drive.");
-if(!window.gapi)throw new Error("Picker ei ole vielä latautunut.");
-await new Promise((ok,no)=>gapi.load("picker",{callback:ok,onerror:no}));
-let view=new google.picker.DocsView(google.picker.ViewId.FOLDERS)
-.setIncludeFolders(true).setSelectFolderEnabled(true);
-new google.picker.PickerBuilder()
-.addView(view)
-.setOAuthToken(token)
-.setDeveloperKey("AIzaSyBWoQVlIrdrO9eQSe9vEZjOLHaoNED603E")
-.setAppId("170797377816")
-.setOrigin(location.origin)
-.setCallback(async d=>{
-if(d.action===google.picker.Action.PICKED){
-try{
-let f=d.docs[0];
-await saveFolder({id:f.id,name:f.name});
-msg("Drive-kansio valittu.");
-}catch(e){err(e)}
-}
-}).build().setVisible(true);
+let f=await r.json();
+await setDoc(settings(),{folder:f},{merge:true});
+folder=f;
+showDrive();
+msg("Kuvakansio luotu.");
 });
 
 async function upload(file,id){
-if(!folder)throw new Error("Valitse Drive-kansio ensin.");
+if(!folder)throw new Error("Kuvakansiota ei ole luotu.");
 if(!valid())throw new Error("Yhdistä Drive ennen kuvien tallentamista.");
+
 const boundary="tori_"+crypto.randomUUID();
+
 const metadata=JSON.stringify({
 name:id+"-"+file.name,
 parents:[folder.id],
 mimeType:file.type||"application/octet-stream"
 });
+
 const body=new Blob([
 "--"+boundary+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n",
 metadata,
@@ -299,6 +448,7 @@ metadata,
 file,
 "\r\n--"+boundary+"--\r\n"
 ]);
+
 let r=await fetch(
 "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,mimeType",
 {
@@ -309,7 +459,8 @@ Authorization:"Bearer "+token,
 },
 body
 });
-if(!r.ok)throw new Error("Kuvan tallennus epäonnistui: "+r.status+" "+(await r.text()).slice(0,200));
+
+if(!r.ok)throw new Error("Kuvan tallennus epäonnistui: "+r.status);
 return r.json();
 }
 
@@ -317,84 +468,232 @@ async function photoBlob(p){
 return (await drive("files/"+encodeURIComponent(p.id)+"?alt=media")).blob();
 }
 
-async function download(p){
-let b=await photoBlob(p);
-let u=URL.createObjectURL(b),a=el("a");
-a.href=u;a.download=p.name;a.click();
-setTimeout(()=>URL.revokeObjectURL(u),3000);
+function saveBlob(blob,name){
+let u=URL.createObjectURL(blob);
+let a=el("a");
+a.href=u;
+a.download=name;
+document.body.append(a);
+a.click();
+a.remove();
+setTimeout(()=>URL.revokeObjectURL(u),30000);
 }
 
-function copy(t){
-return navigator.clipboard.writeText(t||"")
-.then(()=>msg("Kopioitu leikepöydälle."));
+async function download(p){
+saveBlob(await photoBlob(p),p.name);
+}
+
+async function downloadAll(x){
+if(!x.photos?.length)return;
+let zip=new JSZip();
+let i=0;
+
+msg("Kootaan tuotekuvia...");
+
+for(let p of x.photos){
+let name=(++i)+"-"+p.name.replace(/[\\/]/g,"_");
+zip.file(name,await photoBlob(p));
+}
+
+let blob=await zip.generateAsync({type:"blob",compression:"STORE"});
+saveBlob(blob,"Tori-"+code(x)+"-kuvat.zip");
+msg("Kuvapaketti valmis.");
+}
+
+async function enlarge(p){
+if(viewerUrl)URL.revokeObjectURL(viewerUrl);
+viewerUrl=URL.createObjectURL(await photoBlob(p));
+$("viewerImage").src=viewerUrl;
+$("viewerName").textContent=p.name;
+$("viewer").showModal();
+}
+
+$("viewerClose").onclick=()=>$("viewer").close();
+
+$("viewer").onclose=()=>{
+$("viewerImage").removeAttribute("src");
+if(viewerUrl)URL.revokeObjectURL(viewerUrl);
+viewerUrl=null;
+};
+
+async function copy(t){
+await navigator.clipboard.writeText(t||"");
+msg("Kopioitu leikepöydälle.");
+}
+
+function updateCategories(){
+let s=$("categoryFilter");
+let old=s.value;
+let cats=[...new Set(items.map(x=>x.category||"Muut"))].sort((a,b)=>a.localeCompare(b,"fi"));
+s.replaceChildren(new Option("Kaikki",""));
+for(let c of cats)s.append(new Option(c,c));
+if(cats.includes(old))s.value=old;
 }
 
 function render(){
 for(let u of objectUrls)URL.revokeObjectURL(u);
 objectUrls=[];
+
 let root=$("items");
 root.replaceChildren();
+
+let sold=items.filter(x=>x.status==="Myyty");
+let unsold=items.filter(x=>x.status!=="Myyty");
+let known=sold.filter(x=>x.cost!==null&&x.cost!==undefined&&x.sold!==null&&x.sold!==undefined);
+
 $("count").textContent=items.length;
-$("total").textContent=euro(items.filter(x=>x.status!=="Myyty").reduce((s,x)=>s+Number(x.price||0),0));
-$("soldTotal").textContent=euro(items.filter(x=>x.status==="Myyty").reduce((s,x)=>s+Number(x.sold||0),0));
+$("active").textContent=items.filter(x=>x.status==="Myynnissä").length;
+$("soldCount").textContent=sold.length;
+$("total").textContent=euro(unsold.reduce((s,x)=>s+Number(x.price||0),0));
+$("soldTotal").textContent=euro(sold.reduce((s,x)=>s+Number(x.sold||0),0));
+$("profit").textContent=known.length?euro(known.reduce((s,x)=>s+Number(x.sold)-Number(x.cost),0)):"—";
 
-let q=$("search").value.toLowerCase(),f=$("filter").value;
+let q=$("search").value.toLowerCase();
+let f=$("filter").value;
+let cat=$("categoryFilter").value;
 
-for(let x of items.filter(x=>
+let list=items.filter(x=>
 (f==="Kaikki"||x.status===f)&&
-((x.title+" "+x.category).toLowerCase().includes(q))
-).sort((a,b)=>a.title.localeCompare(b.title,"fi"))){
-
-let c=el("article");
-c.append(
-el("h3",x.title),
-el("p",`${x.category||"Muu"} · ${x.status} · ${euro(x.price)}`),
-el("p",`Arvio: ${euro(x.low)} – ${euro(x.high)} | ${x.condition||""}`,"muted")
+(!cat||(x.category||"Muut")===cat)&&
+[x.title,x.category,x.notes,code(x)].join(" ").toLowerCase().includes(q)
 );
 
+let sorting=$("sort").value;
+
+list.sort((a,b)=>{
+if(sorting==="high")return Number(b.price||0)-Number(a.price||0);
+if(sorting==="low")return Number(a.price||0)-Number(b.price||0);
+if(sorting==="name")return a.title.localeCompare(b.title,"fi");
+if(sorting==="status")return a.status.localeCompare(b.status,"fi");
+return Number(b.createdAt||0)-Number(a.createdAt||0);
+});
+
+for(let x of list){
+let c=el("article");
+
+let top=el("div",null,"row between");
+top.append(
+el("span","#"+code(x),"muted"),
+el("span",x.status||"Valmistelussa","badge "+x.status)
+);
+
+c.append(top,el("h3",x.title));
+
+let prices=el("div",null,"row between");
+prices.append(
+el("span",x.category||"Muut","muted"),
+el("span",euro(x.price),"price")
+);
+
+c.append(prices);
+
+c.append(el("p",
+"Arvio: "+euro(x.low)+" – "+euro(x.high),
+"muted"));
+
+c.append(el("p",
+"Arvion luotettavuus: "+(x.confidence||"Arvioimatta"),
+"muted"));
+
+if(x.condition)c.append(el("p",x.condition));
+
 let photos=el("div",null,"photos");
+
 for(let p of x.photos||[]){
 let wrap=el("div");
 let im=el("img",null,"photo");
 im.alt=p.name;
+im.loading="lazy";
+
 if(valid()){
 photoBlob(p).then(b=>{
 if(!im.isConnected)return;
 let u=URL.createObjectURL(b);
-objectUrls.push(u);im.src=u;
+objectUrls.push(u);
+im.src=u;
 }).catch(()=>{im.alt="Kuvan haku epäonnistui"});
+}else{
+im.alt="Yhdistä Drive";
 }
+
+im.onclick=run(()=>enlarge(p));
 wrap.append(im,btn("Lataa kuva",()=>download(p)));
 photos.append(wrap);
 }
+
 c.append(photos);
+
+if(x.photos?.length&&!valid())
+c.append(el("p","Yhdistä Drive nähdäksesi kuvat.","muted"));
+
+let detail=el("details");
+detail.append(el("summary","Ilmoitus ja hintavertailu"));
+detail.append(el("pre",x.description||"Ei ilmoitustekstiä."));
+detail.append(el("h3","Hintalähteet"));
+detail.append(el("pre",x.sources||"Ei lähteitä."));
+if(x.notes)detail.append(el("pre",x.notes));
+c.append(detail);
+
 let row=el("div",null,"row");
+
 row.append(
 btn("Muokkaa",()=>edit(x)),
 btn("Kopioi otsikko",()=>copy(x.title)),
-btn("Kopioi ilmoitus",()=>copy(x.description)),
-btn("Poista",async()=>{
+btn("Kopioi ilmoitus",()=>copy(x.description))
+);
+
+if(x.photos?.length)
+row.append(btn("Kaikki kuvat (ZIP)",()=>downloadAll(x)));
+
+if(x.url){
+try{
+let url=new URL(x.url);
+if(["https:","http:"].includes(url.protocol)){
+let a=el("a","Avaa ilmoitus","btn");
+a.href=url.href;
+a.target="_blank";
+a.rel="noopener noreferrer";
+row.append(a);
+}
+}catch(e){}
+}
+
+row.append(btn("Poista",async()=>{
 if(confirm("Poistetaanko tuotetiedot? Drive-kuvat säilyvät."))
 await deleteDoc(ref(x.id));
-},"danger")
-);
-c.append(row);root.append(c);
+},"danger"));
+
+c.append(row);
+root.append(c);
 }
-if(!root.children.length)root.append(el("p","Ei tuotteita."));
+
+if(!root.children.length)
+root.append(el("p","Ei hakua vastaavia tuotteita.","muted"));
 }
 
 $("search").oninput=render;
 $("filter").onchange=render;
+$("categoryFilter").onchange=render;
+$("sort").onchange=render;
 
 const form=$("editForm");
-const fields=["title","category","price","low","high","cost","sold","status","condition","description","sources","notes","url"];
+
+const fields=[
+"title","category","price","low","high","cost","sold",
+"status","confidence","condition","description","sources","notes","url"
+];
+
+const numeric=["price","low","high","cost","sold"];
 
 function edit(x={}){
 current=x.id||crypto.randomUUID();
+original={...x};
 existing=[...(x.photos||[])];
 form.reset();
+
 for(let key of fields)
 if(x[key]!=null)form.elements[key].value=x[key];
+
 drawEditPhotos();
 $("editor").showModal();
 }
@@ -402,87 +701,143 @@ $("editor").showModal();
 function drawEditPhotos(){
 $("editPhotos").replaceChildren();
 existing.forEach((p,i)=>
-$("editPhotos").append(btn("Irrota "+p.name,()=>{
-existing.splice(i,1);drawEditPhotos();
+$("editPhotos").append(btn("Irrota kuva "+(i+1),()=>{
+existing.splice(i,1);
+drawEditPhotos();
 })));
 }
 
 $("new").onclick=()=>edit();
-$("cancel").onclick=()=>$("editor").close();
+$("cancel").onclick=()=>{if(!busy)$("editor").close()};
+
+$("editor").addEventListener("cancel",e=>{
+if(busy)e.preventDefault();
+});
 
 form.onsubmit=async e=>{
 e.preventDefault();
 if(busy)return;
+
 busy=true;
 let submit=form.querySelector("[type=submit]");
 submit.disabled=true;
+$("cancel").disabled=true;
+
 try{
 let data=Object.fromEntries(new FormData(form));
 delete data.photos;
-for(let k of ["price","low","high","cost","sold"])
-data[k]=Number(data[k]||0);
-for(let file of form.elements.photos.files)
+
+for(let k of numeric)
+data[k]=data[k]===""?null:Number(data[k]);
+
+let files=[...form.elements.photos.files];
+
+for(let file of files){
+msg("Tallennetaan kuvaa: "+file.name);
 existing.push(await upload(file,current));
-await setDoc(ref(current),{...data,photos:existing});
+}
+
+data.productNumber=original.productNumber||current.slice(0,8).toUpperCase();
+data.createdAt=original.createdAt||Date.now();
+data.updatedAt=Date.now();
+
+await setDoc(ref(current),{
+...data,
+photos:existing
+},{merge:true});
+
 $("editor").close();
-msg("Tuote tallennettu.");
-}catch(e){err(e);alert(e.message)}
-finally{busy=false;submit.disabled=false}
+msg("Tuote tallennettu pilveen.");
+
+}catch(e){
+err(e);
+alert(e.message);
+}finally{
+busy=false;
+submit.disabled=false;
+$("cancel").disabled=false;
+}
 };
 
-$("first").onclick=run(async()=>{
-const id="0001";
-if((await getDoc(ref(id))).exists()){
-msg("Ensimmäinen LP on jo tietokannassa.");return;
-}
-await setDoc(ref(id),{
-title:"Ilkka Hannula – Kosketa minua LP (1974)",
-category:"LP-levyt",
-price:20,
-low:12,
-high:25,
-cost:0,
-sold:0,
-status:"Valmistelussa",
-condition:"Kannessa ikään liittyvää kulumaa. B-puoli silmämääräisesti siisti. Soittokuntoa ei testattu.",
-description:"Myydään kotimainen vuonna 1974 julkaistu LP-levy Kosketa minua – Ilkka Hannulan lauluja.\n\nLove Records, LRLP 97, stereo, 14 kappaletta.\n\nKannessa jonkin verran kulumaa. Levyn B-puoli näyttää silmämääräisesti siistiltä. Soittokuntoa ei ole testattu.",
-sources:"Black & White Records: aiemmin havaittu hintapyyntö 25 €. Toteutunutta myyntihintaa ei vahvistettu.\nhttps://blackandwhite.fi/fi/brand/15-love-records",
-notes:"Realistinen myyntihinta 15–20 €. Tarkista molemmat puolet.",
-url:"",
-photos:[]
-});
-msg("Ensimmäinen LP tallennettu pilveen.");
-});
+$("import").onclick=()=>$("importDialog").showModal();
+$("importCancel").onclick=()=>$("importDialog").close();
 
-$("import").onclick=run(async()=>{
-let raw=prompt("Liitä ChatGPT:n antamat tuotetiedot JSON-muodossa:");
+$("importSave").onclick=run(async()=>{
+let raw=$("importText").value.trim();
 if(!raw)return;
+
 let j=JSON.parse(raw);
 let list=Array.isArray(j)?j:Array.isArray(j.items)?j.items:[j];
+
+if(list.length>100)throw new Error("Tuo enintään 100 tuotetta kerrallaan.");
+
+let prepared=[];
+
 for(let x of list){
-if(typeof x.title!=="string"||!x.title.trim())
+
+if(!x||typeof x.title!=="string"||!x.title.trim())
 throw new Error("Tuotteelta puuttuu otsikko.");
+
 let id=String(x.id||crypto.randomUUID());
-if(id.includes("/"))throw new Error("Virheellinen tunniste.");
-if((await getDoc(ref(id))).exists())continue;
-let data={photos:[],status:"Valmistelussa"};
+
+if(id.includes("/")||id.length>200||id==="."||id==="..")
+throw new Error("Virheellinen tuotetunniste.");
+
+let data={
+photos:[],
+status:"Valmistelussa",
+confidence:"Arvioimatta",
+createdAt:Date.now(),
+updatedAt:Date.now(),
+productNumber:id.slice(0,8).toUpperCase()
+};
+
 for(let k of fields){
-if(x[k]!=null)data[k]=x[k];
+if(x[k]==null)continue;
+
+if(numeric.includes(k)){
+let n=Number(x[k]);
+if(!Number.isFinite(n)||n<0)
+throw new Error("Virheellinen hinta.");
+data[k]=n;
+}else{
+if(typeof x[k]!=="string")
+throw new Error("Virheellinen kenttä: "+k);
+data[k]=x[k];
 }
-await setDoc(ref(id),data);
 }
-msg("Tuotteiden tuonti valmis.");
+
+if(!["Valmistelussa","Myynnissä","Varattu","Myyty"].includes(data.status))
+data.status="Valmistelussa";
+
+prepared.push({id,data});
+}
+
+let added=0,skipped=0;
+
+for(let x of prepared){
+if((await getDoc(ref(x.id))).exists()){
+skipped++;
+continue;
+}
+await setDoc(ref(x.id),x.data);
+added++;
+}
+
+$("importDialog").close();
+$("importText").value="";
+msg("Tuotu "+added+" tuotetta. Ohitettu "+skipped+" olemassa olevaa.");
 });
 
 $("export").onclick=()=>{
-let u=URL.createObjectURL(new Blob(
-[JSON.stringify({version:2,items},null,2)],
+saveBlob(new Blob(
+[JSON.stringify({version:"1.1",items},null,2)],
 {type:"application/json"}
-));
-let a=el("a");
-a.href=u;a.download="tori-tietokanta.json";a.click();
-setTimeout(()=>URL.revokeObjectURL(u),3000);
+),"tori-tietokanta.json");
+
+msg("Tuotetietojen varmuuskopio valmis. Kuvat säilyvät Drivessa.");
 };
+
 </script>
 </body>
 </html>
